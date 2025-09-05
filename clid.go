@@ -60,7 +60,7 @@ func New() CLID {
 	nodeByte := nodeBytes[0]
 	formattedTime := now.Format("2006-01-02T15:04:05.000")
 
-	stringFormat := fmt.Sprintf("%s-%s-%d", formattedTime, cfg.NodeID, count)
+	stringFormat := fmt.Sprintf("%s-%s-%05d", formattedTime, cfg.NodeID, count)
 	longFormat := uint64(nowUnix<<22) | uint64(nodeByte)<<14 | count
 
 	return CLID{
