@@ -20,7 +20,7 @@ This package provides a simple and efficient implementation of the CLID specific
 ## Installation
 To get started, use go get to add the package to your project.
 ```
-go get github.com/igarciacracco/clid
+go install github.com/igarciacracco/clid@latest
 ```
 
 ## Usage

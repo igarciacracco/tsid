@@ -3,21 +3,83 @@ package clid
 import (
 	"database/sql/driver"
 	"errors"
+	"fmt"
 	"time"
 )
 
-var now = time.Now()
-var count = 0
+var now = time.Now().UTC()
+var nowUnix = now.UnixMilli()
+var count uint16 = 0
+
+type CLIDMode int8
+
+const (
+	ModePerformance CLIDMode = iota
+	ModeReadable
+)
+
+type Config struct {
+	NodeID string
+	Mode   CLIDMode
+}
+
+var cfg Config = Config{
+	NodeID: "A",
+	Mode:   ModePerformance,
+}
 
 type CLID struct {
 	Timestamp time.Time
 	NodeID    string
-	Counter   string
+	Code      uint16
 
-	timeEpoch    int64
-	nodeBytes    [3]byte
-	counterBytes [3]byte
+	timeUnix  int64
+	nodeByte  byte
+	CodeBytes uint16
+
+	string string
+	long   int64
 }
+
+// Main functions
+func New() CLID {
+
+	if nowUnix == time.Now().UTC().UnixMilli() {
+		count = count + 1
+	} else {
+		now = time.Now().UTC()
+		nowUnix = now.UnixMilli()
+		count = 0
+	}
+
+	nodeBytes := []byte(cfg.NodeID)
+	nodeByte := nodeBytes[0]
+	formattedTime := now.Format("2006-01-02T15:04:05.000")
+
+	stringFormat := fmt.Sprintf("%s-%s-%d", formattedTime, cfg.NodeID, count)
+	longFormat := nowUnix<<22 | int64(nodeByte)<<14 | int64(count)
+
+	return CLID{
+		Timestamp: now,
+		NodeID:    cfg.NodeID,
+		Code:      count,
+
+		timeUnix:  nowUnix,
+		nodeByte:  nodeByte,
+		CodeBytes: count,
+
+		string: stringFormat,
+		long:   longFormat,
+	}
+}
+
+func Configure(NodeID string, Mode CLIDMode) {
+	// TODO: Check valid ASCII value
+	cfg.Mode = Mode
+	cfg.NodeID = NodeID
+}
+
+// Utility functions
 
 // Scan This allows you to do `db.QueryRow(...).Scan(&user.ID)` directly.
 func (c *CLID) Scan(src interface{}) error {
@@ -30,11 +92,11 @@ func (c CLID) Value() (driver.Value, error) {
 }
 
 func (c CLID) String() string {
-	return ""
+	return c.string
 }
 
-func (c CLID) Long() uint64 {
-	return 0
+func (c CLID) Long() int64 {
+	return c.long
 }
 
 func ParseString(s string) (CLID, error) {
