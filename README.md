@@ -1,25 +1,30 @@
-# TSID for Go
+# CLID for Go
 
-**A fast, thread-safe Go library for generating TSIDs (Time-Sortable Identifiers). These K-Sortable, 64-bit IDs are perfect for use as database primary keys.**
+**A fast, thread-safe Go library for generating CLIDs (Chrono-Lexical Identifiers). These K-Sortable, 64-bit IDs are perfect for use as database primary keys.**
 
-This package provides a simple and efficient implementation of the TSID specification, making it easy to generate unique, time-sortable identifiers in your Go applications.
+This package provides a simple and efficient implementation of the CLID specification, making it easy to generate unique, time-sortable identifiers in your Go applications.
 
 ## Features
 
 - High Performance: Generates millions of IDs per second with low overhead.
 - Thread-Safe: Safe for concurrent use in goroutines.
 - Database Friendly: Implements sql.Scanner and driver.Valuer for easy database integration.
-- Standard Compliant: Follows the official TSID specification, including Crockford's Base32 encoding.
+- Dual Representation: Use BIGINT for maximum performance and VARCHAR for readability.
 - Zero Dependencies: Lightweight and easy to integrate.
+
+## Structure
+- Unix Timestamp, 42 bits
+- Machine ID, 8 bits
+- Randomly generated number, 14 bits
 
 ## Installation
 To get started, use go get to add the package to your project.
 ```
-go get github.com/igarciacracco/tsid
+go get github.com/igarciacracco/clid
 ```
 
 ## Usage
-Here is a simple example of how to generate a new TSID.
+Here is a simple example of how to generate a new CLID.
 ```
 package main
 
@@ -27,14 +32,14 @@ import (
 "fmt"
 "log"
 
-	"[github.com/](https://github.com/)<your-username>/tsid"
+	"github.com/igarciacracco/clid"
 )
 
 func main() {
-// Generate a new TSID
-id, err := tsid.New()
+// Generate a new CLID
+id, err := clid.New()
 if err != nil {
-log.Fatalf("Failed to generate TSID: %v", err)
+log.Fatalf("Failed to generate CLID: %v", err)
 }
 
 	// Print its different representations
