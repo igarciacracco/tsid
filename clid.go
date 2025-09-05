@@ -4,13 +4,17 @@ import (
 	"database/sql/driver"
 	"errors"
 	"fmt"
+	"sync"
 	"sync/atomic"
 	"time"
 )
 
-var now = time.Now().UTC()
-var nowUnix = now.UnixMilli()
-var globalCount uint64 = 0
+var (
+	mu          sync.Mutex
+	lastTime    int64
+	sequence    uint64
+	globalCount uint64 = 0
+)
 
 type CLIDMode int8
 
@@ -43,32 +47,44 @@ type CLID struct {
 }
 
 // Main functions
+
+// New Creates a new instance of a CLID object
 func New() CLID {
 
 	var count uint64
 
-	if nowUnix == time.Now().UTC().UnixMilli() {
-		count = atomic.AddUint64(&globalCount, 1) - 1
+	// Thread safe time checking
+	mu.Lock()
+
+	now := time.Now().UTC().UnixMilli()
+
+	// If we are in the same millisecond, increment the sequence.
+	// Otherwise, reset the sequence and update now.
+	if now == lastTime {
+		count = atomic.AddUint64(&globalCount, 1)
 	} else {
-		now = time.Now().UTC()
-		nowUnix = now.UnixMilli()
+		lastTime = now
 		atomic.StoreUint64(&globalCount, 0)
 		count = atomic.LoadUint64(&globalCount)
 	}
 
+	mu.Unlock()
+
+	// Get node name
 	nodeBytes := []byte(cfg.NodeID)
 	nodeByte := nodeBytes[0]
-	formattedTime := now.Format("2006-01-02T15:04:05.000")
 
+	// Build BIGINT ans VARCHAR formats
+	formattedTime := time.UnixMilli(now).Format("2006-01-02T15:04:05.000")
 	stringFormat := fmt.Sprintf("%s-%s-%05d", formattedTime, cfg.NodeID, count)
-	longFormat := uint64(nowUnix<<22) | uint64(nodeByte)<<14 | count
+	longFormat := uint64(now<<22) | uint64(nodeByte)<<14 | count
 
 	return CLID{
-		Timestamp: now,
+		Timestamp: time.UnixMilli(now),
 		NodeID:    cfg.NodeID,
 		Code:      uint16(count),
 
-		timeUnix:  nowUnix,
+		timeUnix:  now,
 		nodeByte:  nodeByte,
 		CodeBytes: count,
 
