@@ -52,6 +52,7 @@ func New() CLID {
 	} else {
 		now = time.Now().UTC()
 		nowUnix = now.UnixMilli()
+		atomic.StoreUint64(&globalCount, 0)
 		count = 0
 	}
 
