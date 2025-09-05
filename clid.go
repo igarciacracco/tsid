@@ -53,7 +53,7 @@ func New() CLID {
 		now = time.Now().UTC()
 		nowUnix = now.UnixMilli()
 		atomic.StoreUint64(&globalCount, 0)
-		count = 0
+		count = atomic.LoadUint64(&globalCount)
 	}
 
 	nodeBytes := []byte(cfg.NodeID)
