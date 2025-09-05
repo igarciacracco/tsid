@@ -43,9 +43,9 @@ log.Fatalf("Failed to generate CLID: %v", err)
 }
 
 	// Print its different representations
-	fmt.Printf("String representation: %s\n", id.String()) // e.g., "01H8XGJWBWBAQ0JDB1W3E6S3T4"
-	fmt.Printf("Integer representation: %d\n", id.Int64())  // e.g., 1435834228063013428
-	fmt.Printf("Timestamp: %v\n", id.Time())               // e.g., 2023-08-29 10:00:00 +0000 UTC
+	fmt.Printf("String representation: %s\n", id.String()) // e.g., "2025-12-30T08:11:40.212-G-10213"
+	fmt.Printf("Integer representation: %d\n", id.Int64())  // e.g., 29646902634371033061
+	fmt.Printf("Timestamp: %v\n", id.Timestamp)               // e.g., 2023-08-29 10:00:00 +0000 UTC
 }
 ```
 
