@@ -10,7 +10,7 @@ import (
 
 var now = time.Now().UTC()
 var nowUnix = now.UnixMilli()
-var count uint64 = 0
+var globalCount uint64 = 0
 
 type CLIDMode int8
 
@@ -45,8 +45,10 @@ type CLID struct {
 // Main functions
 func New() CLID {
 
+	var count uint64
+
 	if nowUnix == time.Now().UTC().UnixMilli() {
-		count = atomic.AddUint64(&count, 1) - 1
+		count = atomic.AddUint64(&globalCount, 1) - 1
 	} else {
 		now = time.Now().UTC()
 		nowUnix = now.UnixMilli()
