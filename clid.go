@@ -4,12 +4,13 @@ import (
 	"database/sql/driver"
 	"errors"
 	"fmt"
+	"sync/atomic"
 	"time"
 )
 
 var now = time.Now().UTC()
 var nowUnix = now.UnixMilli()
-var count uint16 = 0
+var count uint64 = 0
 
 type CLIDMode int8
 
@@ -35,17 +36,17 @@ type CLID struct {
 
 	timeUnix  int64
 	nodeByte  byte
-	CodeBytes uint16
+	CodeBytes uint64
 
 	string string
-	long   int64
+	long   uint64
 }
 
 // Main functions
 func New() CLID {
 
 	if nowUnix == time.Now().UTC().UnixMilli() {
-		count = count + 1
+		count = atomic.AddUint64(&count, 1) - 1
 	} else {
 		now = time.Now().UTC()
 		nowUnix = now.UnixMilli()
@@ -57,12 +58,12 @@ func New() CLID {
 	formattedTime := now.Format("2006-01-02T15:04:05.000")
 
 	stringFormat := fmt.Sprintf("%s-%s-%d", formattedTime, cfg.NodeID, count)
-	longFormat := nowUnix<<22 | int64(nodeByte)<<14 | int64(count)
+	longFormat := uint64(nowUnix<<22) | uint64(nodeByte)<<14 | count
 
 	return CLID{
 		Timestamp: now,
 		NodeID:    cfg.NodeID,
-		Code:      count,
+		Code:      uint16(count),
 
 		timeUnix:  nowUnix,
 		nodeByte:  nodeByte,
@@ -95,7 +96,7 @@ func (c CLID) String() string {
 	return c.string
 }
 
-func (c CLID) Long() int64 {
+func (c CLID) Long() uint64 {
 	return c.long
 }
 

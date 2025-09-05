@@ -10,7 +10,6 @@ This package provides a simple and efficient implementation of the CLID specific
 - Thread-Safe: Safe for concurrent use in goroutines.
 - Database Friendly: Implements sql.Scanner and driver.Valuer for easy database integration.
 - Dual Representation: Use BIGINT for maximum performance and VARCHAR for readability.
-- Zero Dependencies: Lightweight and easy to integrate.
 
 ## Structure
 - Unix Timestamp, 42 bits
